@@ -1,12 +1,18 @@
 
+import { useNavigate } from "react-router-dom";
+
 import "./Home.css";
 
 function Home() {
+  const navigate = useNavigate();
+
   return (
     <div className="home-page">
       <section className="home-hero">
         <div className="home-hero-content">
-          <span className="home-label">HomeRent — твій новий дім</span>
+          <span className="home-label">
+            HomeRent — твій новий дім
+          </span>
 
           <h1>
             Знайди житло,
@@ -23,18 +29,14 @@ function Home() {
           <div className="home-actions">
             <button
               className="home-primary-button"
-              onClick={() => {
-                alert("Сторінка пошуку житла буде доступна пізніше.");
-              }}
+              onClick={() => navigate("/search")}
             >
               Знайти житло
             </button>
 
             <button
               className="home-secondary-button"
-              onClick={() => {
-                alert("Створення оголошень буде доступне пізніше.");
-              }}
+              onClick={() => navigate("/listings/create")}
             >
               Здати житло
             </button>

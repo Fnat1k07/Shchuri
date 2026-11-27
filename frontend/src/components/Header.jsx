@@ -7,10 +7,10 @@ function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
- const handleLogout = () => {
-  logout();
-  navigate("/");
-};
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   return (
     <header className="site-header">
@@ -30,8 +30,26 @@ function Header() {
             Головна
           </NavLink>
 
+          <NavLink
+            to="/search"
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+          >
+            Знайти житло
+          </NavLink>
+
           {user ? (
             <>
+              <NavLink
+                to="/favorites"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                ♥ Обране
+              </NavLink>
+
               <NavLink
                 to="/profile"
                 className={({ isActive }) =>
@@ -40,6 +58,17 @@ function Header() {
               >
                 Кабінет
               </NavLink>
+
+              {user.role === "owner" && (
+                <NavLink
+                  to="/my-listings"
+                  className={({ isActive }) =>
+                    isActive ? "nav-link active" : "nav-link"
+                  }
+                >
+                  Мої оголошення
+                </NavLink>
+              )}
 
               <button
                 type="button"
