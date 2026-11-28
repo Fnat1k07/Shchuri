@@ -13,6 +13,7 @@ import Profile from "./pages/Profile";
 import MyListings from "./pages/MyListings";
 import ListingDetail from "./pages/ListingDetail";
 import Favorites from "./pages/Favorites";
+import Requests from "./pages/Requests";
 
 import "./App.css";
 
@@ -63,6 +64,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Favorites />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/requests"
+              element={
+                <ProtectedRoute>
+                <Requests />
                 </ProtectedRoute>
               }
             />

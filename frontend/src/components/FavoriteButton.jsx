@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
+import { getErrorMessage } from "../utils/apiError";
 import "./FavoriteButton.css";
 
 function FavoriteButton({ listing, onFavoriteChange }) {
@@ -45,8 +46,10 @@ function FavoriteButton({ listing, onFavoriteChange }) {
     } catch (error) {
       console.error("Помилка роботи з обраним:", error);
       alert(
-        error.response?.data?.detail ||
-        "Не вдалося змінити список обраного. Спробуйте ще раз."
+        getErrorMessage(
+          error,
+          "Не вдалося змінити список обраного. Спробуйте ще раз."
+        )
       );
     } finally {
       setLoading(false);

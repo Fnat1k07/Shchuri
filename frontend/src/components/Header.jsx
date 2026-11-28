@@ -51,6 +51,15 @@ function Header() {
               </NavLink>
 
               <NavLink
+                to="/requests"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                Заявки
+              </NavLink>
+
+              <NavLink
                 to="/profile"
                 className={({ isActive }) =>
                   isActive ? "nav-link active" : "nav-link"
