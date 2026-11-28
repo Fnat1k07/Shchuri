@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
 import FavoriteButton from "../components/FavoriteButton";
+import ViewingRequestForm from "../components/ViewingRequestForm";
 import "./ListingDetail.css";
 
 function ListingDetail() {
@@ -274,6 +275,8 @@ function ListingDetail() {
               </p>
             )}
           </div>
+
+          <ViewingRequestForm listing={listing} />
         </aside>
       </div>
     </div>
