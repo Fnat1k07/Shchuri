@@ -1055,3 +1055,98 @@ class AccessMatrixTests(APITestCase):
         self.assertEqual(self.call('get', self.published_url).status_code, 404)
         self.client.force_authenticate(self.owner)
         self.assertEqual(self.call('get', self.published_url).status_code, 200)
+class ListingSearchBoundaryTests(APITestCase):
+    """Додаткові граничні перевірки фільтрів пошуку."""
+
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            'search-owner@example.com',
+            'Pass12345!',
+            first_name='О',
+            last_name='В',
+            role='owner',
+        )
+
+        self.url = reverse('listing-list')
+
+        make_listing(
+            self.owner,
+            status='published',
+            title='Невелика квартира',
+            city='Львів',
+            district='Франківський',
+            price=8000,
+            rooms=1,
+            area=35,
+        )
+
+        make_listing(
+            self.owner,
+            status='published',
+            title='Велика квартира',
+            city='Львів',
+            district='Шевченківський',
+            price=16000,
+            rooms=3,
+            area=90,
+        )
+
+    def test_filter_district_case_insensitive(self):
+        response = self.client.get(
+            self.url,
+            {'district': 'шевченківський'},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [item['title'] for item in items(response)],
+            ['Велика квартира'],
+        )
+
+    def test_filter_maximum_area(self):
+        response = self.client.get(
+            self.url,
+            {'area_max': 50},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [item['title'] for item in items(response)],
+            ['Невелика квартира'],
+        )
+
+    def test_area_min_greater_than_max_returns_400(self):
+        response = self.client.get(
+            self.url,
+            {'area_min': 80, 'area_max': 50},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('area_min', response.data)
+
+    def test_invalid_area_value_returns_400(self):
+        response = self.client.get(
+            self.url,
+            {'area_min': 'abc'},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('area_min', response.data)
+
+    def test_negative_price_filter_returns_400(self):
+        response = self.client.get(
+            self.url,
+            {'price_min': '-100'},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('price_min', response.data)
+
+    def test_invalid_rooms_filter_returns_400(self):
+        response = self.client.get(
+            self.url,
+            {'rooms': '2.5'},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('rooms', response.data)

@@ -23,3 +23,5 @@ swagger-spec-validator==3.0.4
 typing_extensions==4.16.0
 tzdata==2026.5
 uritemplate==4.2.0
+pytest==9.2.0
+pytest-django==4.14.0
