@@ -25,3 +25,6 @@ tzdata==2026.5
 uritemplate==4.2.0
 pytest==9.2.0
 pytest-django==4.14.0
+
+gunicorn==27.0.1
+whitenoise==6.12.0
