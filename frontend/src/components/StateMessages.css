@@ -74,3 +74,30 @@
   color: #b91c1c;
   font-size: 14px;
 }
+
+.state-box-empty h2 {
+  margin: 0 0 10px;
+  color: #1e293b;
+  font-size: 22px;
+}
+
+.state-box-empty p {
+  max-width: 430px;
+  margin: 0 auto 20px;
+  line-height: 1.6;
+}
+
+.state-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .state-box {
+    padding: 40px 16px;
+  }
+
+  .state-box-empty h2 {
+    font-size: 19px;
+  }
+}

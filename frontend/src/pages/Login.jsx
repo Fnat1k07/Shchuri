@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Login.css";
 
@@ -11,6 +11,7 @@ function Login() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -18,7 +19,7 @@ function Login() {
 
     try {
       await login(email, password);
-      navigate("/profile");
+      navigate(location.state?.from?.pathname || "/profile", { replace: true });
     } catch (err) {
       setError("Помилка входу. Перевірте email та пароль.");
       console.error(err);

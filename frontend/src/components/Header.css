@@ -111,36 +111,99 @@
   background: #fee2e2;
 }
 
+/* Кнопка-бургер (лише для планшетів і телефонів) */
+
+.header-burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.header-burger span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: #334155;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.header-burger[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.header-burger[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.header-burger[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
 /* Адаптивність */
 
-@media (max-width: 600px) {
-  .header-container {
-    min-height: auto;
-    flex-direction: column;
-    padding: 18px 16px;
-    gap: 18px;
-  }
-
+/* Планшети: тісна навігація */
+@media (max-width: 1100px) {
   .header-nav {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px;
-  }
-
-  .header-nav .nav-link.active::after {
-    bottom: -5px;
+    gap: 18px;
   }
 }
 
-@media (max-width: 360px) {
-  .header-nav {
-    gap: 12px;
+/* Планшети та телефони: випадаюче меню */
+@media (max-width: 900px) {
+  .header-container {
+    position: relative;
+    min-height: 64px;
+    padding: 0 16px;
   }
 
-  .header-nav .nav-link,
+  .header-burger {
+    display: flex;
+  }
+
+  .header-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px 16px 18px;
+    background: #ffffff;
+    border-bottom: 1px solid #e8edf4;
+    box-shadow: 0 12px 24px rgba(25, 55, 90, 0.08);
+  }
+
+  .header-nav.open {
+    display: flex;
+  }
+
+  .header-nav .nav-link {
+    padding: 13px 12px;
+    border-radius: 9px;
+  }
+
+  .header-nav .nav-link:hover,
+  .header-nav .nav-link.active {
+    background: #eff6ff;
+  }
+
+  .header-nav .nav-link.active::after {
+    display: none;
+  }
+
   .register-link,
   .header-button {
-    font-size: 13px;
+    width: 100%;
+    margin-top: 8px;
   }
 }
