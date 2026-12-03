@@ -24,6 +24,7 @@ function Footer() {
 
             <div className="footer-links">
               <Link to="/">Головна</Link>
+              <Link to="/search">Знайти житло</Link>
               <Link to="/login">Вхід</Link>
               <Link to="/register">Реєстрація</Link>
             </div>

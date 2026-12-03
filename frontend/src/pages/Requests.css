@@ -241,3 +241,22 @@
 .requests-search-link:hover {
   background: #2563d9;
 }
+
+@media (max-width: 900px) {
+  .request-card-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .requests-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .requests-filter {
+    flex-shrink: 0;
+  }
+}
