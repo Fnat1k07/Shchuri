@@ -3,12 +3,17 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import api from "../api/axios";
+import { EmptyState, ErrorState, LoadingState } from "./StateMessages";
+import { useAuth } from "../context/AuthContext";
+import { getErrorMessage } from "../utils/apiError";
+import NotFound from "../pages/NotFound";
 
 import "./ListingForm.css";
 
 function ListingForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const isEditing = Boolean(id);
 
@@ -16,6 +21,9 @@ function ListingForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [notFound, setNotFound] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
   
   const [existingImages, setExistingImages] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -40,6 +48,8 @@ function ListingForm() {
     const loadData = async () => {
       try {
         setLoading(true);
+        setLoadError("");
+        setNotFound(false);
 
         const amenitiesResponse = await api.get("amenities/");
         setAmenities(amenitiesResponse.data.results ?? amenitiesResponse.data);
@@ -65,17 +75,20 @@ setExistingImages(listing.images ?? []);
           });
         }
       } catch (err) {
-        setError(
-          err.response?.data?.detail ||
-          "Не вдалося завантажити дані форми."
-        );
+        if (err.response?.status === 404) {
+          setNotFound(true);
+        } else {
+          setLoadError(
+            getErrorMessage(err, "Не вдалося завантажити дані форми.")
+          );
+        }
       } finally {
         setLoading(false);
       }
     };
 
     loadData();
-  }, [id, isEditing]);
+  }, [id, isEditing, reloadToken]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -171,7 +184,7 @@ const deleteExistingImage = async (imageId) => {
         updated[0] ? `existing-${updated[0].id}` : selectedFiles[0]?.key ?? null
       );
     }
-  } catch (err) {
+  } catch {
     setError("Не вдалося видалити фотографію.");
   }
 };
@@ -194,7 +207,7 @@ const handleCoverChange = async (selection) => {
         is_cover: image.id === Number(imageId),
       }))
     );
-  } catch (err) {
+  } catch {
     setError("Не вдалося змінити обкладинку.");
   }
 };
@@ -286,8 +299,38 @@ const handleSubmit = async (event) => {
   }
 };
 
+  if (user && user.role !== "owner") {
+    return (
+      <EmptyState
+        icon="🔒"
+        title="Сторінка доступна лише власникам"
+        text="Створювати та редагувати оголошення можуть тільки власники житла."
+        actionLabel="Знайти житло"
+        actionTo="/search"
+      />
+    );
+  }
+
   if (loading) {
-    return <p>Завантаження форми...</p>;
+    return <LoadingState text="Завантаження форми..." />;
+  }
+
+  if (notFound) {
+    return (
+      <NotFound
+        title="Оголошення не знайдено"
+        text="Можливо, його вже видалено."
+      />
+    );
+  }
+
+  if (loadError) {
+    return (
+      <ErrorState
+        message={loadError}
+        onRetry={() => setReloadToken((token) => token + 1)}
+      />
+    );
   }
 
   return (

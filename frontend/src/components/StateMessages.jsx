@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./StateMessages.css";
 
 export function LoadingState({ text = "Завантаження..." }) {
@@ -41,6 +42,37 @@ export function LoadMore({ loading, error, onClick }) {
       >
         {loading ? "Завантаження..." : error ? "Повторити" : "Показати ще"}
       </button>
+    </div>
+  );
+}
+
+export function EmptyState({
+  icon = "📭",
+  title,
+  text,
+  actionLabel,
+  actionTo,
+  onAction,
+}) {
+  return (
+    <div className="state-box state-box-empty">
+      <div className="state-icon" aria-hidden="true">
+        {icon}
+      </div>
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+
+      {actionTo && (
+        <Link to={actionTo} className="state-button state-link">
+          {actionLabel}
+        </Link>
+      )}
+
+      {!actionTo && onAction && (
+        <button type="button" className="state-button" onClick={onAction}>
+          {actionLabel}
+        </button>
+      )}
     </div>
   );
 }

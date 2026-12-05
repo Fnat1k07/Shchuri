@@ -1,50 +1,16 @@
 
-import { useEffect, useState } from "react";
-import api from "../api/axios";
+import { useAuth } from "../context/AuthContext";
+import { LoadingState } from "../components/StateMessages";
 import "./Profile.css";
 
 function Profile() {
-  const [user, setUser] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const getProfile = async () => {
-      try {
-        const token = sessionStorage.getItem("access");
-
-        const response = await api.get("users/me/", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        setUser(response.data);
-      } catch (err) {
-        setError("Не вдалося завантажити профіль");
-      }
-    };
-
-    getProfile();
-  }, []);
-
-  if (error) {
-    return (
-      <div className="profile-page">
-        <div className="profile-message profile-error">
-          <h2>Помилка</h2>
-          <p>{error}</p>
-        </div>
-      </div>
-    );
-  }
+  // Дані користувача вже завантажені в AuthContext (ProtectedRoute чекає на них)
+  const { user } = useAuth();
 
   if (!user) {
     return (
       <div className="profile-page">
-        <div className="profile-message">
-          <div className="profile-loader"></div>
-          <p>Завантаження профілю...</p>
-        </div>
+        <LoadingState text="Завантаження профілю..." />
       </div>
     );
   }

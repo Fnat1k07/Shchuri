@@ -186,3 +186,16 @@
     font-size: 24px;
   }
 }
+
+.login-success {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  border: 1px solid #a5d6a7;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  text-align: left;
+}

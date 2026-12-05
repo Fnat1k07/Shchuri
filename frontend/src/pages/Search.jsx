@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 
 import api from "../api/axios";
 import ListingCard from "../components/ListingCard";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "../components/StateMessages";
+import { getErrorMessage } from "../utils/apiError";
 
 import "./Home.css";
 import "./Search.css";
@@ -28,6 +34,7 @@ function Search() {
   const [ordering, setOrdering] = useState("-created_at");
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [reloadToken, setReloadToken] = useState(0);
 
   const pageSize = 12;
   const totalPages = Math.ceil(totalCount / pageSize);
@@ -54,7 +61,7 @@ function Search() {
         console.error("Помилка завантаження оголошень:", err);
 
         setError(
-          "Не вдалося завантажити оголошення. Спробуйте оновити сторінку."
+          getErrorMessage(err, "Не вдалося завантажити оголошення.")
         );
 
         setListings([]);
@@ -65,7 +72,7 @@ function Search() {
     };
 
     fetchListings();
-  }, [appliedFilters, ordering, page]);
+  }, [appliedFilters, ordering, page, reloadToken]);
 
   // Зміна значень полів фільтра
   const handleFilterChange = (event) => {
@@ -288,20 +295,32 @@ function Search() {
         </div>
 
         {loading ? (
-          <div className="catalog-message">
-            Завантаження оголошень...
-          </div>
+          <LoadingState text="Завантаження оголошень..." />
         ) : error ? (
-          <div className="catalog-message catalog-error">
-            {error}
-          </div>
+          <ErrorState
+            message={error}
+            onRetry={() => setReloadToken((token) => token + 1)}
+          />
         ) : listings.length === 0 ? (
-          <div className="catalog-message">
-            <h3>Оголошень не знайдено</h3>
-            <p>
-              Спробуйте змінити параметри пошуку або скинути фільтри.
-            </p>
-          </div>
+          <EmptyState
+            icon="🔍"
+            title="Оголошень не знайдено"
+            text={
+              Object.keys(appliedFilters).length > 0
+                ? "Спробуйте змінити параметри пошуку або скинути фільтри."
+                : "Поки що немає жодного опублікованого оголошення."
+            }
+            actionLabel={
+              Object.keys(appliedFilters).length > 0
+                ? "Скинути фільтри"
+                : undefined
+            }
+            onAction={
+              Object.keys(appliedFilters).length > 0
+                ? handleReset
+                : undefined
+            }
+          />
         ) : (
           <div className="catalog-listings-grid">
             {listings.map((listing) => (
@@ -315,7 +334,10 @@ function Search() {
             <button
               type="button"
               disabled={page === 1}
-              onClick={() => setPage((previous) => previous - 1)}
+              onClick={() => {
+                setPage((previous) => previous - 1);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
             >
               Попередня
             </button>
@@ -327,7 +349,10 @@ function Search() {
             <button
               type="button"
               disabled={page >= totalPages}
-              onClick={() => setPage((previous) => previous + 1)}
+              onClick={() => {
+                setPage((previous) => previous + 1);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
             >
               Наступна
             </button>

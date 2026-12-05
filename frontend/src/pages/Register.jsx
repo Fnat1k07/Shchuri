@@ -41,9 +41,10 @@ function Register() {
     setLoading(true);
 
     try {
-      await api.post("auth/register/", form);
-      alert("Реєстрація успішна!");
-      navigate("/login");
+      const { data } = await api.post("auth/register/", form);
+      navigate("/login", {
+        state: { registered: true, name: data.first_name, email: data.email },
+      });
     } catch (err) {
       const data = err.response?.data;
 

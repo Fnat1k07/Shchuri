@@ -1,16 +1,31 @@
-
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Login.css";
 
 function Login() {
-  const [email, setEmail] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
+  // дані з реєстрації (якщо користувач прийшов звідти)
+  const [welcome] = useState(
+    location.state?.registered
+      ? { name: location.state.name, email: location.state.email }
+      : null
+  );
+
+  const [email, setEmail] = useState(location.state?.email ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const { login } = useAuth();
-  const navigate = useNavigate();
+  // Прибираємо стан з історії, щоб після оновлення сторінки
+  // привітання не з'являлося знову. Стан `from` не чіпаємо.
+  useEffect(() => {
+    if (location.state?.registered) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -18,7 +33,7 @@ function Login() {
 
     try {
       await login(email, password);
-      navigate("/profile");
+      navigate(location.state?.from?.pathname || "/profile", { replace: true });
     } catch (err) {
       setError("Помилка входу. Перевірте email та пароль.");
       console.error(err);
@@ -38,6 +53,13 @@ function Login() {
           </p>
         </div>
 
+        {welcome && !error && (
+          <div className="login-success" role="status">
+            <strong>Вітаємо, {welcome.name}!</strong>
+            <span>Акаунт створено. Увійдіть, щоб продовжити.</span>
+          </div>
+        )}
+
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="login-form-group">
             <label htmlFor="login-email">Email</label>
@@ -47,6 +69,7 @@ function Login() {
               placeholder="example@gmail.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              autoComplete="email"
               required
             />
           </div>
@@ -59,6 +82,8 @@ function Login() {
               placeholder="Введіть пароль"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              autoFocus={Boolean(welcome)}
               required
             />
           </div>

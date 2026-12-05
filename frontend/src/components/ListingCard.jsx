@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import FavoriteButton from "./FavoriteButton";
 
@@ -9,6 +10,7 @@ function ListingCard({
   onFavoriteChange,
 }) {
   const navigate = useNavigate();
+  const [imageFailed, setImageFailed] = useState(false);
 
   const coverImage =
     listing.images?.find((image) => image.is_cover) ||
@@ -19,6 +21,9 @@ function ListingCard({
   };
 
   const handleKeyDown = (event) => {
+    // Не перехоплюємо клавіші вкладених кнопок (обране, редагувати)
+    if (event.target !== event.currentTarget) return;
+
     if (event.key === "Enter") {
       handleCardClick();
     }
@@ -33,8 +38,13 @@ function ListingCard({
       tabIndex={0}
     >
       <div className="listing-card-image">
-        {coverImage ? (
-          <img src={coverImage.image} alt={listing.title} />
+        {coverImage && !imageFailed ? (
+          <img
+            src={coverImage.image}
+            alt={listing.title}
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+          />
         ) : (
           <div className="listing-card-no-image">
             Немає фотографії

@@ -14,6 +14,7 @@ import MyListings from "./pages/MyListings";
 import ListingDetail from "./pages/ListingDetail";
 import Favorites from "./pages/Favorites";
 import Requests from "./pages/Requests";
+import NotFound from "./pages/NotFound";
 
 import "./App.css";
 
@@ -94,6 +95,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
 

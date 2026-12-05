@@ -247,3 +247,41 @@
   right: 12px;
   z-index: 2;
 }
+
+/* Адаптивність: планшети */
+@media (max-width: 900px) {
+  .page-content {
+    padding: 32px 20px;
+  }
+
+  .my-listings-page {
+    padding: 20px 0;
+  }
+}
+
+/* Адаптивність: телефони */
+@media (max-width: 600px) {
+  .listing-card-image {
+    height: 200px;
+  }
+
+  .listing-card-edit-button {
+    width: 100%;
+  }
+}
+
+/* Зображення та медіа не виходять за межі екрана */
+img {
+  max-width: 100%;
+}
+
+/* Повага до налаштування "зменшити анімації" */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

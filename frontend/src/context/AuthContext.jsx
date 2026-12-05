@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
         });
 
         setUser(response.data);
-      } catch (error) {
+      } catch {
         sessionStorage.removeItem("access");
         sessionStorage.removeItem("refresh");
         setUser(null);

@@ -5,6 +5,9 @@ import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
 import FavoriteButton from "../components/FavoriteButton";
 import ViewingRequestForm from "../components/ViewingRequestForm";
+import { ErrorState, LoadingState } from "../components/StateMessages";
+import { getErrorMessage } from "../utils/apiError";
+import NotFound from "./NotFound";
 import "./ListingDetail.css";
 
 function ListingDetail() {
@@ -16,20 +19,45 @@ function ListingDetail() {
   const [selectedImage, setSelectedImage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
-    const loadListing = async () => {
-      try {
-        setLoading(true);
-        setError("");
+    let cancelled = false;
 
-        const [listingResponse, amenitiesResponse] =
-          await Promise.all([
-            api.get(`listings/${id}/`),
-            api.get("amenities/"),
-          ]);
+    const loadListing = async () => {
+      setLoading(true);
+      setError("");
+      setNotFound(false);
+      setSelectedImage(0);
+
+      try {
+        const listingResponse = await api.get(`listings/${id}/`);
+        if (cancelled) return;
 
         setListing(listingResponse.data);
+      } catch (err) {
+        if (cancelled) return;
+
+        console.error("Помилка завантаження оголошення:", err);
+        setListing(null);
+
+        // 404 (або некоректний id) показуємо як сторінку "не знайдено"
+        if (err.response?.status === 404) {
+          setNotFound(true);
+        } else {
+          setError(
+            getErrorMessage(err, "Не вдалося завантажити оголошення.")
+          );
+        }
+        setLoading(false);
+        return;
+      }
+
+      // Зручності другорядні: якщо не завантажились, сторінка все одно працює
+      try {
+        const amenitiesResponse = await api.get("amenities/");
+        if (cancelled) return;
 
         const amenitiesData = amenitiesResponse.data;
         setAmenities(
@@ -38,32 +66,39 @@ function ListingDetail() {
             : amenitiesData.results || []
         );
       } catch (err) {
-        console.error("Помилка завантаження оголошення:", err);
-        setError(
-          err.response?.status === 404
-            ? "Оголошення не знайдено або воно більше недоступне."
-            : "Не вдалося завантажити оголошення. Спробуйте пізніше."
-        );
-      } finally {
-        setLoading(false);
+        console.error("Помилка завантаження зручностей:", err);
       }
+
+      if (!cancelled) setLoading(false);
     };
 
     loadListing();
-  }, [id]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, reloadToken]);
 
   if (loading) {
+    return <LoadingState text="Завантаження оголошення..." />;
+  }
+
+  if (notFound) {
     return (
-      <div className="listing-detail-message">
-        Завантаження оголошення...
-      </div>
+      <NotFound
+        title="Оголошення не знайдено"
+        text="Воно могло бути видалене, архівоване або ще не опубліковане."
+      />
     );
   }
 
   if (error || !listing) {
     return (
       <div className="listing-detail-message">
-        <h2>{error || "Оголошення не знайдено"}</h2>
+        <ErrorState
+          message={error || "Не вдалося завантажити оголошення."}
+          onRetry={() => setReloadToken((token) => token + 1)}
+        />
         <Link to="/search">Повернутися до пошуку</Link>
       </div>
     );
