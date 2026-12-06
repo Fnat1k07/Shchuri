@@ -17,6 +17,7 @@ pytz==2026.5
 PyYAML==6.0.3
 referencing==0.37.0
 Pillow==13.0.0
+cloudinary==1.47.0
 rpds-py==2026.9.1
 sqlparse==0.6.0
 swagger-spec-validator==3.0.4
