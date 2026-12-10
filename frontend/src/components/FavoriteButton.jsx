@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
@@ -10,14 +10,16 @@ function FavoriteButton({ listing, onFavoriteChange }) {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [isFavorite, setIsFavorite] = useState(
-    Boolean(listing.is_favorite)
-  );
+  // Локальна зміна після кліку; прив'язана до id, щоб не "перетікала" на інше оголошення
+  const [override, setOverride] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    setIsFavorite(Boolean(listing.is_favorite));
-  }, [listing.id, listing.is_favorite]);
+  const isFavorite =
+    override?.id === listing.id
+      ? override.value
+      : Boolean(listing.is_favorite);
+
+  const setIsFavorite = (value) => setOverride({ id: listing.id, value });
 
   const handleClick = async (event) => {
     event.stopPropagation();

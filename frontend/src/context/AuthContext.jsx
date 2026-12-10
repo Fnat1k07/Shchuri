@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -25,11 +24,7 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const response = await api.get("users/me/", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await api.get("users/me/");
 
         setUser(response.data);
       } catch {
@@ -42,6 +37,14 @@ export function AuthProvider({ children }) {
     };
 
     restoreAuth();
+  }, []);
+
+  // Вихід, коли не вдалося оновити токен (див. api/axios.js)
+  useEffect(() => {
+    const onForcedLogout = () => setUser(null);
+
+    window.addEventListener("auth:logout", onForcedLogout);
+    return () => window.removeEventListener("auth:logout", onForcedLogout);
   }, []);
 
   // Вхід
@@ -76,6 +79,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext);
 }

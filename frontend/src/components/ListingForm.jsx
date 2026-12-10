@@ -24,6 +24,7 @@ function ListingForm() {
   const [loadError, setLoadError] = useState("");
   const [notFound, setNotFound] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+  const [createdId, setCreatedId] = useState(null);
   
   const [existingImages, setExistingImages] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -229,14 +230,16 @@ const handleSubmit = async (event) => {
       longitude: formData.longitude === "" ? null : Number(formData.longitude),
     };
 
-    let listingId = id;
+    // Якщо оголошення вже створено в попередній (невдалій) спробі, оновлюємо його, а не створюємо дубль
+    let listingId = id ?? createdId;
 
     // Створення або оновлення оголошення
-    if (isEditing) {
-      await api.patch(`listings/${id}/`, data);
+    if (listingId) {
+      await api.patch(`listings/${listingId}/`, data);
     } else {
       const response = await api.post("listings/", data);
       listingId = response.data.id;
+      setCreatedId(listingId);
     }
 
     // Завантаження нових фотографій
@@ -255,6 +258,11 @@ const handleSubmit = async (event) => {
         key: item.key,
         id: response.data.id,
       });
+
+      // вже завантажене фото прибираємо з черги, щоб повторне збереження не дублювало його
+      setSelectedFiles((previous) =>
+        previous.filter((file) => file.key !== item.key)
+      );
     }
 
     // Якщо користувач вибрав нову фотографію обкладинкою
@@ -275,7 +283,7 @@ const handleSubmit = async (event) => {
       URL.revokeObjectURL(item.preview);
     });
 
-    navigate("/profile");
+    navigate("/my-listings");
   } catch (err) {
     const responseData = err.response?.data;
 
@@ -513,8 +521,6 @@ const handleSubmit = async (event) => {
       src={image.image}
       alt="Фотографія оголошення"
     />
-
-    <p>ID фотографії: {image.id}</p>
 
     <div className="photo-actions">
       <label>

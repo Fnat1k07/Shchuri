@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { getErrorMessage } from "../utils/apiError";
 import "./Login.css";
 
 function Login() {
@@ -18,6 +19,7 @@ function Login() {
   const [email, setEmail] = useState(location.state?.email ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // Прибираємо стан з історії, щоб після оновлення сторінки
   // привітання не з'являлося знову. Стан `from` не чіпаємо.
@@ -29,14 +31,27 @@ function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (submitting) return;
+
     setError("");
+    setSubmitting(true);
 
     try {
       await login(email, password);
       navigate(location.state?.from?.pathname || "/profile", { replace: true });
     } catch (err) {
-      setError("Помилка входу. Перевірте email та пароль.");
       console.error(err);
+
+      const status = err.response?.status;
+
+      setError(
+        status === 400 || status === 401
+          ? "Невірний email або пароль."
+          : getErrorMessage(err, "Не вдалося увійти. Спробуйте ще раз.")
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -89,13 +104,17 @@ function Login() {
           </div>
 
           {error && (
-            <div className="login-error">
+            <div className="login-error" role="alert">
               {error}
             </div>
           )}
 
-          <button className="login-submit-button" type="submit">
-            Увійти
+          <button
+            className="login-submit-button"
+            type="submit"
+            disabled={submitting}
+          >
+            {submitting ? "Вхід..." : "Увійти"}
           </button>
         </form>
 
