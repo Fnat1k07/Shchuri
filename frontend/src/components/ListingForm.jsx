@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import api from "../api/axios";
@@ -24,10 +23,16 @@ function ListingForm() {
   const [loadError, setLoadError] = useState("");
   const [notFound, setNotFound] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+  const [createdId, setCreatedId] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef(null);
   
   const [existingImages, setExistingImages] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [coverSelection, setCoverSelection] = useState(null);
+
+  const photoCount = existingImages.length + selectedFiles.length;
+  const photoLimitReached = photoCount >= 8;
   
   const [formData, setFormData] = useState({
     title: "",
@@ -108,14 +113,14 @@ setExistingImages(listing.images ?? []);
     }));
   };
 
-  const handleFileChange = (event) => {
-  const files = Array.from(event.target.files);
+  // Спільна обробка файлів: і з вікна вибору, і з перетягування
+  const addFiles = (files) => {
+  if (files.length === 0) return;
 
   const totalImages = existingImages.length + selectedFiles.length;
 
   if (totalImages + files.length > 8) {
     setError("Можна додати максимум 8 фотографій.");
-    event.target.value = "";
     return;
   }
 
@@ -147,8 +152,19 @@ setExistingImages(listing.images ?? []);
   if (!coverSelection && newFiles.length > 0) {
     setCoverSelection(newFiles[0].key);
   }
+};
 
+const handleFileChange = (event) => {
+  addFiles(Array.from(event.target.files));
   event.target.value = "";
+};
+
+const handleDrop = (event) => {
+  event.preventDefault();
+  setDragActive(false);
+
+  if (photoLimitReached) return;
+  addFiles(Array.from(event.dataTransfer.files));
 };
 
 const removeSelectedFile = (key) => {
@@ -229,14 +245,16 @@ const handleSubmit = async (event) => {
       longitude: formData.longitude === "" ? null : Number(formData.longitude),
     };
 
-    let listingId = id;
+    // Якщо оголошення вже створено в попередній (невдалій) спробі, оновлюємо його, а не створюємо дубль
+    let listingId = id ?? createdId;
 
     // Створення або оновлення оголошення
-    if (isEditing) {
-      await api.patch(`listings/${id}/`, data);
+    if (listingId) {
+      await api.patch(`listings/${listingId}/`, data);
     } else {
       const response = await api.post("listings/", data);
       listingId = response.data.id;
+      setCreatedId(listingId);
     }
 
     // Завантаження нових фотографій
@@ -255,6 +273,11 @@ const handleSubmit = async (event) => {
         key: item.key,
         id: response.data.id,
       });
+
+      // вже завантажене фото прибираємо з черги, щоб повторне збереження не дублювало його
+      setSelectedFiles((previous) =>
+        previous.filter((file) => file.key !== item.key)
+      );
     }
 
     // Якщо користувач вибрав нову фотографію обкладинкою
@@ -275,7 +298,7 @@ const handleSubmit = async (event) => {
       URL.revokeObjectURL(item.preview);
     });
 
-    navigate("/profile");
+    navigate("/my-listings");
   } catch (err) {
     const responseData = err.response?.data;
 
@@ -491,20 +514,65 @@ const handleSubmit = async (event) => {
 <div className="photo-section">
   <h2>Фотографії</h2>
 
-  <p>
-    Додано: {existingImages.length + selectedFiles.length} / 8
-  </p>
+  <div
+    className={`photo-dropzone${dragActive ? " is-dragover" : ""}${
+      photoLimitReached ? " is-disabled" : ""
+    }`}
+    role="button"
+    tabIndex={photoLimitReached ? -1 : 0}
+    aria-disabled={photoLimitReached}
+    aria-label="Додати фотографії"
+    onClick={() => !photoLimitReached && fileInputRef.current?.click()}
+    onKeyDown={(event) => {
+      if ((event.key === "Enter" || event.key === " ") && !photoLimitReached) {
+        event.preventDefault();
+        fileInputRef.current?.click();
+      }
+    }}
+    onDragOver={(event) => {
+      event.preventDefault();
+      if (!photoLimitReached) setDragActive(true);
+    }}
+    onDragLeave={() => setDragActive(false)}
+    onDrop={handleDrop}
+  >
+    <div className="photo-dropzone-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" />
+        <path d="M12 15V4" />
+        <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+      </svg>
+    </div>
 
-  <label className="photo-upload">
-    Додати фотографії
+    <p className="photo-dropzone-title">
+      {photoLimitReached
+        ? "Досягнуто ліміт фотографій"
+        : dragActive
+          ? "Відпустіть, щоб додати"
+          : "Перетягніть фото сюди або натисніть, щоб обрати"}
+    </p>
+
+    <p className="photo-dropzone-hint">
+      JPEG, PNG або WEBP, до 5 МБ кожне
+    </p>
+
+    <div className="photo-dropzone-counter" aria-live="polite">
+      <div className="photo-dropzone-bar">
+        <span style={{ width: `${(photoCount / 8) * 100}%` }} />
+      </div>
+      <small>{photoCount} / 8</small>
+    </div>
+
     <input
+      ref={fileInputRef}
       type="file"
       accept="image/jpeg,image/png,image/webp"
       multiple
+      hidden
       onChange={handleFileChange}
-      disabled={existingImages.length + selectedFiles.length >= 8}
+      disabled={photoLimitReached}
     />
-  </label>
+  </div>
 
   <div className="photo-grid">
     {existingImages.map((image) => (
@@ -513,8 +581,6 @@ const handleSubmit = async (event) => {
       src={image.image}
       alt="Фотографія оголошення"
     />
-
-    <p>ID фотографії: {image.id}</p>
 
     <div className="photo-actions">
       <label>

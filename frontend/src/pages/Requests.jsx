@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
+import ConfirmDialog from "../components/ConfirmDialog";
 import {
   ErrorState,
   LoadingState,
@@ -40,6 +41,8 @@ function Requests() {
   const [statusFilter, setStatusFilter] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState("");
+  // Заявка, яку збираються скасувати (відкриває вікно підтвердження)
+  const [cancelTarget, setCancelTarget] = useState(null);
 
   // Власник бачить вхідні заявки на свої оголошення, орендар: власні
   const {
@@ -91,8 +94,6 @@ function Requests() {
   };
 
   const handleCancel = async (requestId) => {
-    if (!window.confirm("Скасувати цю заявку?")) return;
-
     try {
       setBusyId(requestId);
       setActionError("");
@@ -103,6 +104,7 @@ function Requests() {
       handleActionError(err, "Не вдалося скасувати заявку.");
     } finally {
       setBusyId(null);
+      setCancelTarget(null);
     }
   };
 
@@ -201,7 +203,7 @@ function Requests() {
                 type="button"
                 className="request-cancel"
                 disabled={isBusy}
-                onClick={() => handleCancel(item.id)}
+                onClick={() => setCancelTarget(item)}
               >
                 {isBusy ? "Скасування..." : "Скасувати заявку"}
               </button>
@@ -298,6 +300,22 @@ function Requests() {
           {actionError}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(cancelTarget)}
+        danger
+        title="Скасувати заявку?"
+        message={
+          cancelTarget?.listing?.title
+            ? `Заявку на перегляд «${cancelTarget.listing.title}» буде скасовано. Цю дію не можна відмінити.`
+            : "Заявку буде скасовано. Цю дію не можна відмінити."
+        }
+        confirmLabel={busyId === cancelTarget?.id ? "Скасування..." : "Так, скасувати"}
+        cancelLabel="Залишити"
+        loading={Boolean(cancelTarget) && busyId === cancelTarget.id}
+        onConfirm={() => handleCancel(cancelTarget.id)}
+        onCancel={() => setCancelTarget(null)}
+      />
 
       {renderContent()}
     </div>

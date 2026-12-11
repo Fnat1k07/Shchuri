@@ -4,6 +4,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.core.exceptions import ValidationError as DjangoValidationError
 
 from .models import User
+from .validators import validate_person_name
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -28,6 +29,16 @@ class RegisterSerializer(serializers.ModelSerializer):
         value = value.lower()
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError('Користувач з таким email уже існує.')
+        return value
+
+    def validate_first_name(self, value):
+        value = value.strip()
+        validate_person_name(value)
+        return value
+
+    def validate_last_name(self, value):
+        value = value.strip()
+        validate_person_name(value)
         return value
 
     def validate(self, attrs):
@@ -81,3 +92,13 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'role',
         )
         read_only_fields = ('id', 'email', 'role')
+
+    def validate_first_name(self, value):
+        value = value.strip()
+        validate_person_name(value)
+        return value
+
+    def validate_last_name(self, value):
+        value = value.strip()
+        validate_person_name(value)
+        return value

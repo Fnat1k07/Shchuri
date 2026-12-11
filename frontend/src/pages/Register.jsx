@@ -4,6 +4,18 @@ import { useNavigate, Link } from "react-router-dom";
 import api from "../api/axios";
 import "./Register.css";
 
+// Лише літери (будь-якої мови); між частинами допустимі пробіл, дефіс, апостроф
+const NAME_REGEX = /^\p{L}+(?:[ '’ʼ-]\p{L}+)*$/u;
+const NAME_ERROR =
+  "Лише літери, пробіл, дефіс або апостроф. Цифри та символи не дозволені.";
+
+const validateName = (value) => {
+  const trimmed = value.trim();
+  if (!trimmed) return "Це поле обов'язкове.";
+  if (!NAME_REGEX.test(trimmed)) return NAME_ERROR;
+  return "";
+};
+
 function Register() {
   const navigate = useNavigate();
 
@@ -19,6 +31,7 @@ function Register() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -27,11 +40,39 @@ function Register() {
       ...form,
       [name]: value,
     });
+
+    // Для імені та прізвища підказка з'являється одразу під час введення
+    if (name === "first_name" || name === "last_name") {
+      setFieldErrors((previous) => ({
+        ...previous,
+        [name]: value.trim() ? validateName(value) : "",
+      }));
+    }
+  };
+
+  const handleNameBlur = (event) => {
+    const { name, value } = event.target;
+
+    setFieldErrors((previous) => ({
+      ...previous,
+      [name]: validateName(value),
+    }));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+
+    const nameErrors = {
+      first_name: validateName(form.first_name),
+      last_name: validateName(form.last_name),
+    };
+
+    if (nameErrors.first_name || nameErrors.last_name) {
+      setFieldErrors(nameErrors);
+      setError("Виправте помилки у формі.");
+      return;
+    }
 
     if (form.password !== form.password2) {
       setError("Паролі не збігаються");
@@ -41,7 +82,11 @@ function Register() {
     setLoading(true);
 
     try {
-      const { data } = await api.post("auth/register/", form);
+      const { data } = await api.post("auth/register/", {
+        ...form,
+        first_name: form.first_name.trim(),
+        last_name: form.last_name.trim(),
+      });
       navigate("/login", {
         state: { registered: true, name: data.first_name, email: data.email },
       });
@@ -82,9 +127,18 @@ function Register() {
                 placeholder="Ваше ім'я"
                 value={form.first_name}
                 onChange={handleChange}
+                onBlur={handleNameBlur}
                 autoComplete="given-name"
+                maxLength={150}
+                aria-invalid={Boolean(fieldErrors.first_name)}
+                aria-describedby="first_name-error"
                 required
               />
+              {fieldErrors.first_name && (
+                <p className="register-field-error" id="first_name-error" role="alert">
+                  {fieldErrors.first_name}
+                </p>
+              )}
             </div>
 
             <div className="register-field">
@@ -96,9 +150,18 @@ function Register() {
                 placeholder="Ваше прізвище"
                 value={form.last_name}
                 onChange={handleChange}
+                onBlur={handleNameBlur}
                 autoComplete="family-name"
+                maxLength={150}
+                aria-invalid={Boolean(fieldErrors.last_name)}
+                aria-describedby="last_name-error"
                 required
               />
+              {fieldErrors.last_name && (
+                <p className="register-field-error" id="last_name-error" role="alert">
+                  {fieldErrors.last_name}
+                </p>
+              )}
             </div>
 
             <div className="register-field register-field-full">
