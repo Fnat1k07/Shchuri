@@ -1,14 +1,31 @@
-
 import { useEffect, useState } from "react";
 
 import api from "../api/axios";
 import ListingCard from "../components/ListingCard";
+import Select from "../components/Select";
 import {
   EmptyState,
   ErrorState,
   LoadingState,
 } from "../components/StateMessages";
 import { getErrorMessage } from "../utils/apiError";
+
+const SORT_OPTIONS = [
+  { value: "-created_at", label: "Спочатку новіші" },
+  { value: "created_at", label: "Спочатку старіші" },
+  { value: "price", label: "Спочатку дешевші" },
+  { value: "-price", label: "Спочатку дорожчі" },
+  { value: "-area", label: "За найбільшою площею" },
+  { value: "area", label: "За найменшою площею" },
+  { value: "-rooms", label: "За кількістю кімнат" },
+];
+
+const PROPERTY_TYPE_OPTIONS = [
+  { value: "", label: "Усі типи" },
+  { value: "apartment", label: "Квартира" },
+  { value: "house", label: "Будинок" },
+  { value: "room", label: "Кімната" },
+];
 
 import "./Home.css";
 import "./Search.css";
@@ -192,17 +209,16 @@ function Search() {
 
             <div className="catalog-filter-field">
               <label htmlFor="search-property-type">Тип житла</label>
-              <select
+              <Select
                 id="search-property-type"
-                name="property_type"
                 value={filters.property_type}
-                onChange={handleFilterChange}
-              >
-                <option value="">Усі типи</option>
-                <option value="apartment">Квартира</option>
-                <option value="house">Будинок</option>
-                <option value="room">Кімната</option>
-              </select>
+                options={PROPERTY_TYPE_OPTIONS}
+                onChange={(value) =>
+                  handleFilterChange({
+                    target: { name: "property_type", value },
+                  })
+                }
+              />
             </div>
 
             <div className="catalog-filter-field">
@@ -302,22 +318,15 @@ function Search() {
           <div className="catalog-sort">
             <label htmlFor="search-ordering">Сортування:</label>
 
-            <select
+            <Select
               id="search-ordering"
               value={ordering}
-              onChange={(event) => {
-                setOrdering(event.target.value);
+              options={SORT_OPTIONS}
+              onChange={(value) => {
+                setOrdering(value);
                 setPage(1);
               }}
-            >
-              <option value="-created_at">Спочатку новіші</option>
-              <option value="created_at">Спочатку старіші</option>
-              <option value="price">Спочатку дешевші</option>
-              <option value="-price">Спочатку дорожчі</option>
-              <option value="-area">За найбільшою площею</option>
-              <option value="area">За найменшою площею</option>
-              <option value="-rooms">За кількістю кімнат</option>
-            </select>
+            />
           </div>
         </div>
 
