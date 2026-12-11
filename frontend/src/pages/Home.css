@@ -203,6 +203,16 @@
     min-height: 280px;
   }
 
+  /* Кнопки на всю ширину, одна під одною */
+  .home-actions {
+    flex-direction: column;
+  }
+
+  .home-primary-button,
+  .home-secondary-button {
+    width: 100%;
+  }
+
   .home-benefits-grid {
     grid-template-columns: 1fr;
   }

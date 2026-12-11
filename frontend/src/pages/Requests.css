@@ -253,7 +253,8 @@
   .requests-filters {
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 6px;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
   }
 
   .requests-filter {

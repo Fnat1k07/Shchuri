@@ -41,9 +41,16 @@ function Search() {
 
   // Завантаження оголошень з урахуванням фільтрів і сортування
   useEffect(() => {
+    // Відповідь на застарілий запит ігноруємо, щоб вона не затерла новішу
+    let cancelled = false;
+
     const fetchListings = async () => {
       setLoading(true);
       setError("");
+
+      // Мінімальний час індикатора, щоб швидка відповідь не виглядала
+      // як "кнопка не спрацювала"
+      const minDelay = new Promise((resolve) => setTimeout(resolve, 450));
 
       try {
         const params = {
@@ -53,11 +60,18 @@ function Search() {
           ...appliedFilters,
         };
 
-        const response = await api.get("listings/", { params });
+        const [response] = await Promise.all([
+          api.get("listings/", { params }),
+          minDelay,
+        ]);
+
+        if (cancelled) return;
 
         setListings(response.data.results ?? []);
         setTotalCount(response.data.count ?? 0);
       } catch (err) {
+        if (cancelled) return;
+
         console.error("Помилка завантаження оголошень:", err);
 
         setError(
@@ -67,11 +81,15 @@ function Search() {
         setListings([]);
         setTotalCount(0);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchListings();
+
+    return () => {
+      cancelled = true;
+    };
   }, [appliedFilters, ordering, page, reloadToken]);
 
   // Зміна значень полів фільтра
@@ -141,7 +159,10 @@ function Search() {
               placeholder="Пошук за назвою, описом або адресою..."
             />
 
-            <button type="submit">Знайти</button>
+            <button type="submit" disabled={loading} aria-busy={loading}>
+              {loading && <span className="btn-spinner" aria-hidden="true" />}
+              <span>{loading ? "Пошук..." : "Знайти"}</span>
+            </button>
           </div>
 
           <div className="catalog-filter-grid">
@@ -253,8 +274,14 @@ function Search() {
           </div>
 
           <div className="catalog-filter-actions">
-            <button type="submit" className="catalog-apply-button">
-              Застосувати фільтри
+            <button
+              type="submit"
+              className="catalog-apply-button"
+              disabled={loading}
+              aria-busy={loading}
+            >
+              {loading && <span className="btn-spinner" aria-hidden="true" />}
+              <span>{loading ? "Пошук..." : "Застосувати фільтри"}</span>
             </button>
 
             <button

@@ -109,6 +109,28 @@
   transform: translateY(-1px);
 }
 
+/* Видимий відгук на натискання та під час пошуку */
+.search-page .catalog-apply-button,
+.search-page .catalog-search button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.search-page .catalog-apply-button:active,
+.search-page .catalog-search button:active,
+.search-page .catalog-reset-button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.search-page .catalog-apply-button:disabled,
+.search-page .catalog-search button:disabled {
+  background: #60a5fa;
+  cursor: progress;
+  transform: none;
+}
+
 .search-page .catalog-reset-button {
   min-height: 44px;
   border-radius: 10px;

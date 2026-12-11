@@ -220,3 +220,99 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Зона завантаження фотографій */
+.photo-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 4px;
+  padding: 28px 20px 20px;
+
+  text-align: center;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  color: #475569;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.1s;
+}
+
+.photo-dropzone:hover,
+.photo-dropzone:focus-visible {
+  border-color: #2563eb;
+  background: #eff6ff;
+  outline: none;
+}
+
+.photo-dropzone.is-dragover {
+  border-color: #2563eb;
+  background: #dbeafe;
+  transform: scale(1.01);
+}
+
+.photo-dropzone.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.photo-dropzone.is-disabled:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.photo-dropzone-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.photo-dropzone .photo-dropzone-title {
+  margin: 6px 0 0;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.photo-dropzone .photo-dropzone-hint {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.photo-dropzone-counter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 260px;
+  margin-top: 12px;
+}
+
+.photo-dropzone-bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.photo-dropzone-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #2563eb;
+  transition: width 0.25s ease;
+}
+
+.photo-dropzone-counter small {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}

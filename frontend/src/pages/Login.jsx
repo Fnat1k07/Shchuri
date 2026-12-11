@@ -110,11 +110,13 @@ function Login() {
           )}
 
           <button
-            className="login-submit-button"
+            className={`login-submit-button${submitting ? " is-loading" : ""}`}
             type="submit"
             disabled={submitting}
+            aria-busy={submitting}
           >
-            {submitting ? "Вхід..." : "Увійти"}
+            {submitting && <span className="btn-spinner" aria-hidden="true" />}
+            <span>{submitting ? "Вхід..." : "Увійти"}</span>
           </button>
         </form>
 
