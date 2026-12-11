@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../api/axios";
@@ -243,8 +242,10 @@ function Register() {
             className="register-button"
             type="submit"
             disabled={loading}
+            aria-busy={loading}
           >
-            {loading ? "Створення акаунта..." : "Зареєструватися"}
+            {loading && <span className="btn-spinner" aria-hidden="true" />}
+            <span>{loading ? "Створення акаунта..." : "Зареєструватися"}</span>
           </button>
         </form>
 
